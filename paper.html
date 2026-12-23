@@ -9,24 +9,24 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="코인 모니터">
   <title>모의 투자 · 코인 모니터</title>
-  <link rel="manifest" href="manifest.webmanifest?v=20261114141320">
+  <link rel="manifest" href="manifest.webmanifest?v=20261223233721">
   <link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261114141320">
-  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js" defer></script>
-  <script src="net.js?v=20261114141320" defer></script>
-  <script src="coins.js?v=20261114141320" defer></script>
-  <script src="strategy.js?v=20261114141320" defer></script>
-  <script src="paper.js?v=20261114141320" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261223233721">
+  <script src="net.js?v=20261223233721" defer></script>
+  <script src="coins.js?v=20261223233721" defer></script>
+  <script src="chart.js?v=20261223233721" defer></script>
+  <script src="paper.js?v=20261223233721" defer></script>
 </head>
 <body class="paper">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
     <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor" opacity=".15"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor" opacity=".12"/><path d="M12 7.5v5.5M12 16.3v.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor" opacity=".12"/><path d="m8.5 8.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-wait" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor" opacity=".12"/><path d="M7.5 12h.1M12 12h.1M16.5 12h.1" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5.2l3.2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
     <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4m-3.5 3h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -49,94 +49,166 @@
     </div>
   </header>
 
-  <p class="mock-note" id="paper-note">
-    <svg width="18" height="18" aria-hidden="true"><use href="#i-flag"/></svg>
-    <span><b>실험 #8 모의 투자</b> · 실제 돈이 아닙니다. <span id="start-text">시작일</span>부터 실제 시세(<span data-ex>업비트</span>)에
-      규칙을 그대로 적용해 매번 다시 계산합니다.</span>
-  </p>
-  <p class="explore-note" id="explore-note" hidden></p>
+  <nav class="views" id="views" aria-label="모의 투자 안에서 이동">
+    <a href="#home" data-view="home">한눈에</a>
+    <a href="#judge" data-view="judge">내 판단</a>
+    <a href="#slow" data-view="slow">전략별</a>
+    <a href="#scalp" data-view="scalp">단타</a>
+    <a href="#news" data-view="news">뉴스</a>
+    <a href="/arb">차익</a>
+  </nav>
 
-  <main class="paper-layout">
-    <section class="card hero" aria-labelledby="hero-label">
-      <div class="hero-top">
-        <p class="state-badge" id="state-badge" data-state="wait">불러오는 중</p>
-        <p class="dday" id="dday"></p>
+  <p class="explore-note" id="offline-note" hidden></p>
+
+  <main class="wrap" id="main">
+    <p class="warn-line" id="eng-warn" hidden></p>
+
+    <!-- 한눈에 -->
+    <section class="view" data-view="home" hidden>
+      <header class="lead">
+        <h2 id="lead-line">기록을 불러오는 중이에요</h2>
+        <p id="lead-sub">전부 가짜 돈이고 실제 주문은 내지 않아요. 전략마다 1,000만 원으로 시작해 미리 정한 규칙대로만 움직입니다.</p>
+      </header>
+      <div class="home-grid">
+        <section class="card board-card" aria-labelledby="board-h">
+          <h3 class="card-title" id="board-h">전략 성적</h3>
+          <div id="board"><p class="empty">엔진이 한 번 계산하면 보여요</p></div>
+        </section>
+        <aside class="home-side">
+          <a class="card judge-call" href="#judge" id="judge-call"></a>
+          <section class="card" aria-labelledby="recent-h">
+            <h3 class="card-title" id="recent-h">방금 사고판 기록</h3>
+            <ul class="recent" id="recent"></ul>
+          </section>
+          <section class="card" aria-labelledby="next-h">
+            <h3 class="card-title" id="next-h">다음 판단</h3>
+            <ul class="next-list" id="next-list"></ul>
+          </section>
+          <section class="card" aria-labelledby="eng-h">
+            <h3 class="card-title" id="eng-h">기록 엔진</h3>
+            <dl class="rows" id="eng-facts"></dl>
+          </section>
+        </aside>
+        <section class="card" aria-labelledby="eq-heading">
+          <div class="card-head">
+            <h3 class="card-title" id="eq-heading">계좌 가치 <small>하루에 한 점</small></h3>
+            <ul class="keys" id="eq-keys"></ul>
+          </div>
+          <div class="svg-chart tall" id="eq-chart" role="img" aria-label="시작한 전략과 비교 기준의 계좌 가치. 위 표에 같은 숫자가 있습니다."></div>
+        </section>
       </div>
-      <p class="label" id="hero-label">모의 계좌 가치</p>
-      <p class="total" id="value">—</p>
-      <p class="pnl" id="value-pnl" data-dir="flat"><span>—</span></p>
-      <p class="hero-line" id="state-line">과거 시세를 불러오고 있어요…</p>
-      <div class="countdown">
-        <svg width="18" height="18" aria-hidden="true"><use href="#i-clock"/></svg>
-        <span>다음 판단까지 <b id="countdown">—</b></span>
-        <span class="muted" id="next-close"></span>
-      </div>
     </section>
 
-    <section class="card race" aria-labelledby="race-heading">
-      <h2 class="card-title with-logo" id="race-heading"><svg width="20" height="20" aria-hidden="true"><use href="#i-trophy"/></svg>시작 이후 대결</h2>
-      <p class="card-sub">같은 돈으로 같은 날 시작했다면 (비용 포함)</p>
-      <ol class="race-list" id="race"></ol>
-    </section>
-
-    <section class="card checks" aria-labelledby="check-heading">
-      <h2 class="card-title" id="check-heading">사는 조건</h2>
-      <p class="card-sub" id="check-sub">4시간 캔들이 끝날 때 세 가지가 모두 맞으면 다음 캔들 시작에 삽니다</p>
-      <ul class="check-list" id="checks"></ul>
-    </section>
-
-    <section class="card holding-card" id="holding-card" aria-labelledby="hold2-heading" hidden>
-      <h2 class="card-title" id="hold2-heading">지금 들고 있는 거래</h2>
-      <dl class="hold-grid" id="holding"></dl>
-      <div class="meter-wrap">
-        <p class="meter-label"><span>추적 손절선까지</span><b id="stop-dist">—</b></p>
-        <div class="meter" aria-hidden="true"><i id="stop-meter"></i></div>
-        <p class="card-sub">4시간 캔들이 이 선 아래에서 끝나면 다음 캔들 시작에 팝니다. 선은 올라가기만 합니다.</p>
-      </div>
-    </section>
-
-    <section class="card chart-card paper-chart" aria-labelledby="pc-heading">
-      <div class="card-head">
-        <h2 class="card-title" id="pc-heading">4시간 차트</h2>
-        <ul class="keys">
-          <li><span class="key key-line" style="background: var(--ma60)"></span>60일 평균</li>
-          <li><span class="key key-line key-dash"></span>20개 최고가</li>
-          <li><span class="key key-line" style="background: var(--bad)"></span>추적 손절선</li>
-          <li><span class="key key-line" style="background: var(--warn); height: 4px"></span>응축 (차트 아래 띠)</li>
-        </ul>
-      </div>
-      <div class="eq-chart" id="p-chart" role="img" aria-label="4시간 캔들 차트와 매수·매도 표시. 아래 타임라인에 같은 내용이 글로 있습니다."></div>
-    </section>
-
-    <section class="card timeline-card" aria-labelledby="tl-heading">
-      <h2 class="card-title" id="tl-heading">일어난 일</h2>
-      <ol class="timeline" id="timeline"><li class="empty">불러오는 중…</li></ol>
-    </section>
-
-    <section class="card expect-card" aria-labelledby="ex-heading">
-      <h2 class="card-title" id="ex-heading">기대치와 비교</h2>
-      <p class="card-sub" id="ex-sub">백테스트 검증 기간과 지금까지의 모의 투자</p>
-      <table class="cost expect">
-        <thead><tr><th scope="col">항목</th><th scope="col">검증 기간</th><th scope="col">모의 투자</th></tr></thead>
-        <tbody id="expect"></tbody>
-      </table>
-      <p class="fine-note" id="ex-note"></p>
-    </section>
-
-    <section class="card explore-card" aria-labelledby="xp-heading">
-      <h2 class="card-title" id="xp-heading">만약 그때 시작했다면</h2>
-      <p class="card-sub">다른 날짜로 시작했으면 어땠을지 미리 봅니다. 공식 모의 투자 기록은 바뀌지 않습니다.</p>
-      <form class="al-form xp-form" id="xp-form">
-        <label><span>시작 날짜</span><input type="date" id="xp-date" min="2025-01-01"></label>
-        <div class="al-actions">
-          <button type="submit" class="btn-primary">이 날짜로 보기</button>
-          <a class="btn" href="paper.html">공식 기록으로</a>
+    <!-- 내 판단 (#33) -->
+    <section class="view" data-view="judge" hidden>
+      <header class="lead">
+        <h2>내 판단이 규칙보다 나을까요?</h2>
+        <p>코인마다 그래프와 근거를 보고 규칙을 따를지, 막을지, 들고 갈지 정하세요. 규칙만 따르는 #31과 6개월 동안 비교합니다. 모의 기록일 뿐 주문은 나가지 않아요.</p>
+      </header>
+      <dl class="versus" id="versus"></dl>
+      <div class="judge">
+        <div class="coin-list" id="coin-list" role="listbox" aria-label="코인 고르기"></div>
+        <div class="judge-main">
+          <div class="judge-top">
+          <section class="card coin-card">
+            <div class="coin-head" id="coin-head"></div>
+            <div class="chart-top">
+              <p class="readout" id="readout" aria-live="off"></p>
+              <div class="seg" id="range" role="radiogroup" aria-label="기간">
+                <button type="button" role="radio" data-n="30" aria-checked="false">1개월</button>
+                <button type="button" role="radio" data-n="90" aria-checked="true">3개월</button>
+                <button type="button" role="radio" data-n="200" aria-checked="false">6개월</button>
+              </div>
+            </div>
+            <div class="candles" id="candles" role="img" aria-label="일봉 그래프. 아래 근거 목록에 핵심 숫자가 있습니다."></div>
+            <ul class="keys">
+              <li><span class="key key-up"></span>오른 날</li><li><span class="key key-down"></span>내린 날</li>
+              <li><span class="key key-line key-ma60"></span>60일 평균</li><li><span class="key key-zone"></span>평균 ±2% (이 띠를 벗어나야 규칙이 움직임)</li>
+              <li><span class="key-pin">●</span>내가 누른 날</li>
+            </ul>
+          </section>
+          <form class="card decide" id="decide" aria-labelledby="decide-h"></form>
+          </div>
+          <section class="card" aria-labelledby="facts-h">
+            <h3 class="card-title" id="facts-h">판단 근거</h3>
+            <div id="facts"></div>
+          </section>
+          <section class="card" aria-labelledby="log-h">
+            <h3 class="card-title" id="log-h">지금까지 내린 판단</h3>
+            <div id="judge-log"></div>
+          </section>
         </div>
-      </form>
+      </div>
+    </section>
+
+    <!-- 전략별 -->
+    <section class="view" data-view="slow" hidden>
+      <div class="split">
+        <nav class="pick-list" id="pick-list" aria-label="전략 고르기"></nav>
+        <section class="card detail" id="detail"></section>
+      </div>
+    </section>
+
+    <!-- 단타 -->
+    <section class="view" data-view="scalp" hidden>
+      <section class="card" aria-labelledby="live-heading">
+        <div class="card-head">
+          <h2 class="card-title" id="live-heading">실시간 <small>해외가 먼저 움직이고 업비트가 따라오는 틈에 사고팝니다</small></h2>
+          <div class="seg" id="tape-range" role="radiogroup" aria-label="보여 줄 시간">
+            <button type="button" role="radio" data-n="60">1분</button><button type="button" role="radio" data-n="180">3분</button><button type="button" role="radio" data-n="600">10분</button>
+          </div>
+        </div>
+        <p class="trade-now" id="trade-now" role="status"></p>
+        <div class="live-chart" id="tape" role="img" aria-label="고른 코인의 해외 가격과 업비트 가격, 사고판 자리. 아래 표와 최근 거래 목록에 같은 내용이 있습니다."></div>
+        <ul class="keys" id="tape-keys">
+          <li><span class="key key-line k-global"></span><span data-source>해외 선물</span> (원으로 맞춤)</li><li><span class="key key-line k-upbit"></span>업비트</li>
+          <li><span class="tri tri-buy">▲</span>산 자리</li><li><span class="tri tri-sell">▼</span>판 자리</li><li><span class="key k-jump"></span>해외가 튄 순간</li>
+        </ul>
+        <h3 class="mini-title">코인 4개 지금 <small>최근 3초 변화 · 코인을 누르면 위 그래프가 바뀌어요</small></h3>
+        <div class="table-scroll">
+          <table class="cost live-table">
+            <thead><tr><th scope="col">코인</th><th scope="col">해외</th><th scope="col">업비트</th><th scope="col">뒤처짐</th><th scope="col">호가 차이</th><th scope="col">상태</th></tr></thead>
+            <tbody id="live-rows"><tr><td colspan="6" class="empty">엔진이 켜지면 보여요</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+      <div class="scalp-tabs">
+        <div class="seg" id="scalp-seg" role="radiogroup" aria-label="단타 전략 고르기"></div>
+      </div>
+      <section class="card" id="scalp-box"><p class="empty">엔진이 켜지면 보여요</p></section>
+      <details class="card fold">
+        <summary><b>업비트는 얼마나 늦게 따라오나</b><span>매매 없이 관찰만 한 기록</span></summary>
+        <p class="card-sub">해외가 3초에 +0.15% 넘게 오른 뒤, 업비트 파는 값이 그 오름폭의 몇 %까지 따라왔는지</p>
+        <ul class="keys" id="radar-keys"></ul>
+        <div class="svg-chart" id="radar-chart" role="img" aria-label="시간이 지나며 업비트가 해외 움직임을 따라온 비율. 아래 표에 같은 숫자가 있습니다."></div>
+        <details class="table-view"><summary>표로 보기</summary><div class="table-scroll" id="radar-table"></div></details>
+        <p class="fine-note" id="radar-note"></p>
+      </details>
+      <details class="card fold cost-card">
+        <summary><b>사자마자 되팔면 잃는 비율</b><span>실제 호가로 1분마다 잰 비용, 최근 7일</span></summary>
+        <p class="card-sub">수수료는 빼고 호가 때문에 잃는 몫만(가운데 값). 코인 전략 계산에는 왕복 0.20%를 가정했으니, 이 표가 그보다 작아야 넉넉한 가정이에요.</p>
+        <div class="table-scroll" id="cost-table"><p class="empty">엔진이 1분 넘게 켜져 있으면 쌓여요</p></div>
+      </details>
+    </section>
+
+    <!-- #16 뉴스 -->
+    <section class="view" data-view="news" hidden>
+      <section class="card news-card" aria-labelledby="news-heading">
+        <h2 class="card-title" id="news-heading">#16 LLM 뉴스 스윙</h2>
+        <p class="card-sub">경제 기사를 Claude Haiku가 읽고 '새로운 호재, 세기 4 이상'이면 다음 시가에 사서 5거래일 보유합니다. 과거 시험 없이 모의 기록으로만 판정해요.</p>
+        <div id="news-body"><p class="empty">엔진이 한 번 확인하면 보여요</p></div>
+      </section>
     </section>
   </main>
 
-  <p class="foot">규칙(고정): 4시간봉 · 60일 평균 위 · 최근 하루 안 변동성 응축(6개월 중 하위 20%) · 20개 캔들 최고가 돌파 → 다음 캔들 시가 매수 /
-    고점 − 3×ATR 아래 또는 60일 평균 아래로 마감 → 다음 캔들 시가 매도. 한쪽 비용 <span id="cost-text">0.15%</span> 가정. 투자 판단의 근거가 아닙니다.</p>
+  <dialog class="audit" id="audit" aria-labelledby="audit-title">
+    <div class="audit-head">
+      <h2 class="card-title" id="audit-title">거래 기록</h2>
+      <button type="button" class="btn" id="audit-close">닫기</button>
+    </div>
+    <div id="audit-body"></div>
+  </dialog>
+
+  <p class="foot">규칙은 시작 전에 <code>docs/experiments.md</code>에 적어 둔 그대로이고, 결과를 보고 바꾸지 않습니다. 투자 판단의 근거가 아닙니다.</p>
 </body>
 </html>
