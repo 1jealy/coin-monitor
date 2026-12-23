@@ -9,16 +9,16 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="코인 모니터">
   <title>시세 · 코인 모니터</title>
-  <link rel="manifest" href="manifest.webmanifest?v=20261114141320">
+  <link rel="manifest" href="manifest.webmanifest?v=20261223233721">
   <link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
   <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="styles.css?v=20261114141320">
+  <link rel="stylesheet" href="styles.css?v=20261223233721">
   <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js" defer></script>
-  <script src="net.js?v=20261114141320" defer></script>
-  <script src="coins.js?v=20261114141320" defer></script>
-  <script src="app.js?v=20261114141320" defer></script>
+  <script src="net.js?v=20261223233721" defer></script>
+  <script src="coins.js?v=20261223233721" defer></script>
+  <script src="app.js?v=20261223233721" defer></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -87,6 +87,14 @@
         <div class="chart" id="chart" role="img" aria-label="캔들 차트. 아래 '표로 보기'에서 같은 숫자를 볼 수 있습니다."></div>
         <p class="chart-msg" id="chart-msg">차트 불러오는 중…</p>
       </div>
+      <div class="chart-tools">
+        <div class="zoom-btns" role="group" aria-label="차트 크기">
+          <button type="button" class="btn tool-btn" id="zoom-out" aria-label="넓게 보기 (캔들 더 많이)">−<span>넓게</span></button>
+          <button type="button" class="btn tool-btn" id="zoom-in" aria-label="자세히 보기 (캔들 더 적게)">+<span>자세히</span></button>
+        </div>
+        <button type="button" class="btn tool-btn" id="recent">최근으로</button>
+      </div>
+      <p class="chart-hint">옆으로 밀면 지난 시간 · 두 손가락으로 벌리면 확대 · 캔들을 누르면 그때 값이 위에 나와요</p>
       <ul class="keys" aria-label="차트 범례">
         <li><span class="key key-up"></span>오른 캔들</li>
         <li><span class="key key-down"></span>내린 캔들</li>
